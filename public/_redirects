@@ -1,0 +1,57 @@
+# WordPress feeds
+/feed/ /rss.xml 301
+/feed /rss.xml 301
+/comments/feed/ /rss.xml 301
+/category/:slug/feed/ /rss.xml 301
+/tag/:slug/feed/ /rss.xml 301
+/author/:slug/feed/ /rss.xml 301
+/:slug/feed/ /rss.xml 301
+
+# WordPress sitemaps
+/wp-sitemap.xml /sitemap-index.xml 301
+/sitemap.xml /sitemap-index.xml 301
+/sitemap_index.xml /sitemap-index.xml 301
+
+# Front page and first page of archives
+/about-me/ / 301
+/about-me / 301
+/blog/page/1/ /blog/ 301
+/category/:slug/page/1/ /category/:slug/ 301
+/tag/:slug/page/1/ /tag/:slug/ 301
+
+# Paths used by the old staging theme
+/about / 301
+/about/ / 301
+/contact /contact-us/ 301
+/contact/ /contact-us/ 301
+
+# Post embeds
+/:slug/embed/ /:slug/ 301
+
+# WordPress attachment pages
+/unnamed-7/ /wp-content/uploads/2026/05/unnamed-7.jpeg 301
+/the-stranger-you-live-with/stranger/ /the-stranger-you-live-with/ 301
+/on-borrowed-opinions/linkmeme/ /on-borrowed-opinions/ 301
+/the-stranger-you-live-with/the_stranger_you_live_with/ /the-stranger-you-live-with/ 301
+/my-thoughts-on-ai/shawn-day-znkhpagiolm-unsplash/ /my-thoughts-on-ai/ 301
+/why-everything-beautiful-must-end/big-data/ /why-everything-beautiful-must-end/ 301
+/why-everything-beautiful-must-end/552911492_24769546959306524_4823678650115645649_n/ /why-everything-beautiful-must-end/ 301
+/cache-invalidation-the-hardest-problem-in-love/cache-4/ /cache-invalidation-the-hardest-problem-in-love/ 301
+/reading-bukowski-in-bengaluru-traffic/bukowski/ /reading-bukowski-in-bengaluru-traffic/ 301
+/what-the-mirror-keeps/what_the_mirror_keeps/ /what-the-mirror-keeps/ 301
+/griefs-that-have-weight/img_1645/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1647/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1646/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1648/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1650/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1651/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1652/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1653/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1654/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1655/ /griefs-that-have-weight/ 301
+/griefs-that-have-weight/img_1656/ /griefs-that-have-weight/ 301
+/cognitive-surrender/media-generation-cognitive-surrender-0-dd5cc4e5-9d5d-4824-afe0-2d31c597d95e/ /cognitive-surrender/ 301
+/cognitive-surrender-bw-photo/ /wp-content/uploads/2026/11/cognitive-surrender-bw-photo.jpg 301
+/books/download-6/ /books/ 301
+/books/upload_1736793506/ /books/ 301
+/books/book_cover/ /books/ 301
