@@ -1,0 +1,130 @@
+---
+import katexCss from 'katex/dist/katex.min.css?url';
+import BaseLayout from './BaseLayout.astro';
+import PostList from '../components/blog/PostList.astro';
+import TermList from '../components/blog/TermList.astro';
+import Tweets from '../components/common/Tweets.astro';
+import { blog, site } from '../config';
+import { useT } from '../i18n/t';
+import {
+  authorHref,
+  formatDate,
+  getPosts,
+  postHref,
+  readingMinutes,
+  relatedPosts,
+  termName,
+  type Post,
+} from '../utils/posts';
+
+const t = useT(Astro.currentLocale);
+
+interface Props {
+  post: Post;
+  math?: boolean;
+}
+const { post, math } = Astro.props;
+const { title, description, pubDate, updatedDate, categories, tags, author } = post.data;
+const { heroImage, heroAlt, heroWidth, heroHeight, heroInBody, socialImage, hasTweet } = post.data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const shared = heroImage ?? socialImage;
+const image = shared
+  ? { src: shared, width: heroImage ? heroWidth : undefined, height: heroImage ? heroHeight : undefined }
+  : site.defaultOgImage;
+
+const all = await getPosts();
+const index = all.findIndex((p) => p.id === post.id);
+const newer = all[index - 1];
+const older = all[index + 1];
+const related = relatedPosts(post, all);
+
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    datePublished: pubDate.toISOString(),
+    dateModified: (updatedDate ?? pubDate).toISOString(),
+    author: { '@type': 'Person', name: termName('authors', author), url: abs(authorHref(author)) },
+    image: abs(image.src),
+    mainEntityOfPage: url,
+    inLanguage: site.locale,
+    keywords: tags.map((tag) => termName('tags', tag)).join(', ') || undefined,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: t.home, item: abs('/') },
+      { name: t.blog, item: abs('/blog/') },
+      { name: title, item: url },
+    ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} image={image} type="article" jsonLd={jsonLd}>
+  {math && <link slot="head" rel="stylesheet" href={katexCss} />}
+  <article class="mx-auto max-w-prose px-4 py-12 sm:py-16">
+    <header>
+      <p class="text-muted font-sans text-sm">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate, Astro.currentLocale)}</time>
+        {' · '}
+        <a href={authorHref(author)} class="text-muted">{termName('authors', author)}</a>
+        {' · '}
+        {t.minRead.replace('{n}', String(readingMinutes(post.body ?? '')))}
+      </p>
+      <h1 class="mt-3 text-4xl font-light tracking-tight sm:text-5xl">{title}</h1>
+      {updatedDate && (
+        <p class="text-muted mt-3 font-sans text-sm">
+          {t.updated}{' '}
+          <time datetime={updatedDate.toISOString()}>
+            {formatDate(updatedDate, Astro.currentLocale)}
+          </time>
+        </p>
+      )}
+    </header>
+    {heroImage && !heroInBody && (
+      <img
+        src={heroImage}
+        alt={heroAlt ?? ''}
+        width={heroWidth}
+        height={heroHeight}
+        fetchpriority="high"
+        class="mt-10 h-auto w-full rounded"
+      />
+    )}
+    <div class:list={['prose mt-12', blog.dropCap && 'drop-cap']}>
+      <slot />
+    </div>
+    <footer class="border-border mt-16 space-y-8 border-t pt-8">
+      <TermList categories={categories} tags={tags} />
+      <nav aria-label={t.morePosts} class="grid gap-6 font-sans text-sm sm:grid-cols-2">
+        {older ? (
+          <a href={postHref(older)} rel="prev" class="no-underline">
+            <span class="text-muted block">← {t.previousPost}</span>
+            {older.data.title}
+          </a>
+        ) : (
+          <span />
+        )}
+        {newer && (
+          <a href={postHref(newer)} rel="next" class="no-underline sm:text-right">
+            <span class="text-muted block">{t.nextPost} →</span>
+            {newer.data.title}
+          </a>
+        )}
+      </nav>
+      <p class="font-sans text-sm">
+        <a href="/blog/">← {t.backToBlog}</a>
+      </p>
+    </footer>
+  </article>
+  {related.length > 0 && (
+    <section class="mx-auto max-w-5xl px-4">
+      <h2 class="section-label mb-4">{t.related}</h2>
+      <PostList posts={related} headingLevel="h3" />
+    </section>
+  )}
+  {hasTweet && <Tweets />}
+</BaseLayout>

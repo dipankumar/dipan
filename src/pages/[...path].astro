@@ -1,0 +1,94 @@
+---
+// Everything that lives at the root in WordPress: posts, pages and date archives (/2026/05/14/)
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Archive from '../components/blog/Archive.astro';
+import ContactForm from '../components/common/ContactForm.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PostLayout from '../layouts/PostLayout.astro';
+import { useT } from '../i18n/t';
+import { getPosts, paginateWP, type ListPage, type Post } from '../utils/posts';
+import type { CollectionEntry } from 'astro:content';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  // The front page (about-me) is rendered by index.astro
+  const pages = await getCollection(
+    'pages',
+    (p) => p.id !== 'about-me' && (import.meta.env.DEV || !p.data.draft),
+  );
+
+  const dates = new Map<string, Post[]>();
+  for (const post of posts) {
+    const [y, m, d] = post.data.pubDate.toISOString().slice(0, 10).split('-');
+    for (const key of [`${y}`, `${y}/${m}`, `${y}/${m}/${d}`])
+      dates.set(key, [...(dates.get(key) ?? []), post]);
+  }
+
+  return [
+    ...posts.map((post) => ({ params: { path: post.id }, props: { kind: 'post' as const, post } })),
+    ...pages.map((entry) => ({ params: { path: entry.id }, props: { kind: 'page' as const, entry } })),
+    ...[...dates].flatMap(([key, list]) =>
+      paginateWP(`/${key}/`, list).map((page) => ({
+        params: { path: page.currentPage > 1 ? `${key}/page/${page.currentPage}` : key },
+        props: { kind: 'date' as const, key, page },
+      })),
+    ),
+  ];
+}) satisfies GetStaticPaths;
+
+type Props =
+  | { kind: 'post'; post: Post }
+  | { kind: 'page'; entry: CollectionEntry<'pages'> }
+  | { kind: 'date'; key: string; page: ListPage };
+
+const props = Astro.props as Props;
+const t = useT(Astro.currentLocale);
+
+const rendered =
+  props.kind === 'post'
+    ? await render(props.post)
+    : props.kind === 'page'
+      ? await render(props.entry)
+      : undefined;
+const Content = rendered?.Content;
+const math = Boolean(rendered?.remarkPluginFrontmatter.hasMath);
+
+function dateTitle(key: string) {
+  const [y, m, d] = key.split('-').join('/').split('/');
+  if (!m) return y!;
+  return new Date(`${y}-${m}-${d ?? '01'}T00:00:00Z`).toLocaleDateString('en', {
+    year: 'numeric',
+    month: 'long',
+    day: d ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  });
+}
+---
+
+{props.kind === 'post' && Content && (
+  <PostLayout post={props.post} math={math}>
+    <Content />
+  </PostLayout>
+)}
+{props.kind === 'page' && Content && (
+  <PageLayout
+    title={props.entry.data.title}
+    description={props.entry.data.description}
+    image={props.entry.data.heroImage ?? props.entry.data.socialImage}
+    hasTweet={props.entry.data.hasTweet}
+    showDescription={false}
+    math={math}
+  >
+    <Content />
+    {props.entry.id === 'contact-us' && <ContactForm />}
+  </PageLayout>
+)}
+{props.kind === 'date' && (
+  <Archive
+    title={dateTitle(props.key)}
+    label={t.archive}
+    description={t.archiveDescription.replace('{name}', dateTitle(props.key))}
+    page={props.page}
+  />
+)}

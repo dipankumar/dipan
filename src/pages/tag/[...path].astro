@@ -1,0 +1,31 @@
+---
+// /tag/<slug>/ and /tag/<slug>/page/2/
+import type { GetStaticPaths } from 'astro';
+import Archive from '../../components/blog/Archive.astro';
+import taxonomy from '../../data/taxonomy.json';
+import { useT } from '../../i18n/t';
+import { getPosts, paginateWP, routeParam, termName } from '../../utils/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  const slugs = new Set([...posts.flatMap((p) => p.data.tags)]);
+  return [...slugs].flatMap((slug) => {
+    const base = `/tag/${slug}/`;
+    return paginateWP(base, posts.filter((p) => p.data.tags.includes(slug))).map((page) => ({
+      params: { path: routeParam(base, page.currentPage, '/tag/') },
+      props: { slug, page },
+    }));
+  });
+}) satisfies GetStaticPaths;
+
+const t = useT(Astro.currentLocale);
+const { slug, page } = Astro.props;
+const name = termName('tags', slug);
+---
+
+<Archive
+  title={name}
+  label={t.tag}
+  description={t.tagDescription.replace('{name}', name)}
+  page={page}
+/>

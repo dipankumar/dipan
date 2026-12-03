@@ -1,0 +1,31 @@
+---
+// Categories and tags of a post
+import { useT } from '../../i18n/t';
+import { categoryHref, tagHref, termName } from '../../utils/posts';
+
+const t = useT(Astro.currentLocale);
+
+interface Props {
+  categories: string[];
+  tags: string[];
+}
+const { categories, tags } = Astro.props;
+const link = 'text-muted hover:text-primary no-underline';
+---
+
+<ul aria-label={t.filedUnder} class="flex flex-wrap gap-x-3 gap-y-1 font-sans text-xs">
+  {categories.map((slug) => (
+    <li>
+      <a href={categoryHref(slug)} class={link}>
+        {termName('categories', slug)}
+      </a>
+    </li>
+  ))}
+  {tags.map((slug) => (
+    <li>
+      <a href={tagHref(slug)} class={link}>
+        #{termName('tags', slug)}
+      </a>
+    </li>
+  ))}
+</ul>

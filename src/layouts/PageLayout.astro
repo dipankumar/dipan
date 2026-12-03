@@ -1,0 +1,29 @@
+---
+// Plain page. Takes title and description as props.
+import katexCss from 'katex/dist/katex.min.css?url';
+import BaseLayout from './BaseLayout.astro';
+import Tweets from '../components/common/Tweets.astro';
+import { blog } from '../config';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  hasTweet?: boolean;
+  showDescription?: boolean;
+  math?: boolean;
+}
+const { title, description, image, hasTweet, showDescription = true, math } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} image={image ? { src: image } : undefined}>
+  {math && <link slot="head" rel="stylesheet" href={katexCss} />}
+  <article class="mx-auto max-w-prose px-4 py-12 sm:py-16">
+    <h1 class="text-5xl font-light tracking-tight">{title}</h1>
+    {showDescription && description && <p class="text-muted mt-4 text-xl">{description}</p>}
+    <div class:list={['prose mt-10', blog.dropCap && 'drop-cap']}>
+      <slot />
+    </div>
+  </article>
+  {hasTweet && <Tweets />}
+</BaseLayout>

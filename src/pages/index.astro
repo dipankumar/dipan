@@ -1,0 +1,52 @@
+---
+// Home: the WordPress front page ("About Me"), then the latest posts.
+// Edit the introduction in src/content/pages/about-me.md
+import { getEntry, render } from 'astro:content';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import Newsletter from '../components/sections/Newsletter.astro';
+import RecentPosts from '../components/sections/RecentPosts.astro';
+import { forms, site } from '../config';
+import { useT } from '../i18n/t';
+import { getPosts, postHref } from '../utils/posts';
+
+const t = useT(Astro.currentLocale);
+
+const about = (await getEntry('pages', 'about-me'))!;
+const { Content } = await render(about);
+const posts = await getPosts();
+
+// Old WordPress short links (/?p=123, /?page_id=20) and searches (/?s=word)
+const ids = Object.fromEntries(
+  [
+    ...posts.map((p) => [p.data.wpId, postHref(p)]),
+    ...(await getCollection('pages')).map((p) => [p.data.wpId, `/${p.id}/`]),
+  ].filter(([id]) => id),
+);
+const redirects = `(() => {
+  const q = new URLSearchParams(location.search);
+  const s = q.get('s');
+  if (s !== null) return location.replace('/search/?q=' + encodeURIComponent(s));
+  const to = ${JSON.stringify(ids)}[q.get('p') || q.get('page_id')];
+  if (to) location.replace(to);
+})();`;
+---
+
+<BaseLayout>
+  <script slot="head" is:inline set:html={redirects}></script>
+  <Hero eyebrow={about.data.title} title={site.name} lede={site.tagline} />
+  <div class="mx-auto max-w-5xl px-4 pb-8">
+    <div class="prose max-w-prose">
+      <Content />
+    </div>
+  </div>
+  <RecentPosts title={t.recent} posts={posts.slice(0, 6)} moreLabel={t.allPosts} moreHref="/blog/" />
+  {forms.newsletter.action && (
+    <Newsletter
+      title={t.newsletterTitle}
+      body={t.newsletterBody}
+      action={forms.newsletter.action}
+    />
+  )}
+</BaseLayout>

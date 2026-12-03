@@ -1,0 +1,11 @@
+---
+// /blog/
+import Archive from '../../components/blog/Archive.astro';
+import { useT } from '../../i18n/t';
+import { getPosts, paginateWP } from '../../utils/posts';
+
+const t = useT(Astro.currentLocale);
+const page = paginateWP('/blog/', await getPosts())[0]!;
+---
+
+<Archive title={t.blog} description={t.blogDescription} page={page} />

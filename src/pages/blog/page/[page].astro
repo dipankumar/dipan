@@ -1,0 +1,20 @@
+---
+// /blog/page/2/, /blog/page/3/ …
+import type { GetStaticPaths } from 'astro';
+import Archive from '../../../components/blog/Archive.astro';
+import { useT } from '../../../i18n/t';
+import { getPosts, paginateWP } from '../../../utils/posts';
+
+export const getStaticPaths = (async () =>
+  paginateWP('/blog/', await getPosts())
+    .slice(1)
+    .map((page) => ({
+      params: { page: String(page.currentPage) },
+      props: { page },
+    }))) satisfies GetStaticPaths;
+
+const t = useT(Astro.currentLocale);
+const { page } = Astro.props;
+---
+
+<Archive title={t.blog} description={t.blogDescription} page={page} />

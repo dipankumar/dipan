@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useT } from '../../i18n/t';
+
+const t = useT(Astro.currentLocale);
+---
+
+<BaseLayout title={t.search} description={t.searchDescription} noindex>
+  <div class="mx-auto max-w-prose px-4 py-12 sm:py-16">
+    <h1 class="text-5xl font-light tracking-tight">{t.search}</h1>
+    <label for="q" class="sr-only">{t.searchDescription}</label>
+    <input
+      id="q"
+      type="search"
+      placeholder={t.searchDescription}
+      autocomplete="off"
+      class="border-foreground/50 bg-background focus-visible:border-primary mt-8 min-h-11 w-full rounded-xs border px-4 font-sans text-base"
+    />
+    <p id="status" role="status" class="text-muted mt-4 font-sans text-sm" data-none={t.noResults} data-count={t.results}></p>
+    <ul id="results" class="divide-border mt-4 divide-y"></ul>
+  </div>
+  <script>
+    interface Item {
+      title: string;
+      url: string;
+      text: string;
+    }
+    const input = document.querySelector<HTMLInputElement>('#q')!;
+    const status = document.querySelector<HTMLElement>('#status')!;
+    const list = document.querySelector<HTMLUListElement>('#results')!;
+    let index: Promise<Item[]> | undefined;
+
+    async function search() {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        list.replaceChildren();
+        status.textContent = '';
+        return;
+      }
+      index ??= fetch('/search.json').then((r) => r.json() as Promise<Item[]>);
+      const query = input.value;
+      const items = await index;
+      if (query !== input.value) return;
+      const hits = items
+        .filter((i) => words.every((w) => `${i.title} ${i.text}`.toLowerCase().includes(w)))
+        .sort(
+          (a, b) =>
+            Number(words.some((w) => b.title.toLowerCase().includes(w))) -
+            Number(words.some((w) => a.title.toLowerCase().includes(w))),
+        );
+      status.textContent = hits.length
+        ? status.dataset.count!.replace('{n}', String(hits.length))
+        : status.dataset.none!;
+      list.replaceChildren(
+        ...hits.map((hit) => {
+          const li = document.createElement('li');
+          li.className = 'py-5';
+          const a = document.createElement('a');
+          a.href = hit.url;
+          a.textContent = hit.title;
+          a.className = 'text-2xl no-underline';
+          const p = document.createElement('p');
+          p.className = 'text-muted mt-1';
+          const at = Math.max(0, hit.text.toLowerCase().indexOf(words[0]!) - 60);
+          p.textContent = `${at ? '…' : ''}${hit.text.slice(at, at + 160)}…`;
+          li.append(a, p);
+          return li;
+        }),
+      );
+    }
+
+    input.addEventListener('input', search);
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    search();
+  </script>
+</BaseLayout>
