@@ -1,5 +1,5 @@
 ---
-title: About Me
+title: About Dipan
 description: Hi! My name is Dipan Kumar Rout. If you wish to read stuffs written by me, you can visit my blog. I currently work here and previously here. I read a ton…
 pubDate: '2024-05-11T19:36:43Z'
 updatedDate: '2026-05-09T15:55:56Z'
