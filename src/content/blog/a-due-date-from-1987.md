@@ -2,7 +2,8 @@
 title: A Due Date from 1987
 description: A reflection on childhood, poverty, nostalgia, the passage of time, and the memories that survive as we grow older.
 pubDate: '2026-12-07'
-categories: blog
+categories:
+- blog
 tags: []
 author: one_2_ka_4
 ---
